@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0a0a0f">
+<title>VidGrab — Descarga videos HD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.7.0/dist/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #0a0a0f; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0a0a0f;
+    color: #f0f0f0;
+    min-height: 100dvh;
+    padding-bottom: 2rem;
+  }
+
+  .app { max-width: 500px; margin: 0 auto; }
+
+  /* ── Header ── */
+  .header { padding: 2rem 1.5rem 0.75rem; text-align: center; }
+  .logo {
+    font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 700;
+    background: linear-gradient(135deg, #a78bfa, #38bdf8, #34d399);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; letter-spacing: -0.5px;
+  }
+  .tagline { font-size: 13px; color: #6b7280; margin-top: 4px; }
+
+  /* ── Platform badges ── */
+  .platforms { display: flex; justify-content: center; gap: 8px; padding: 1rem 1.5rem; flex-wrap: wrap; }
+  .pbadge {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    border: 0.5px solid; cursor: pointer; transition: all 0.2s; user-select: none;
+  }
+  .pbadge.tw  { border-color: #1d9bf044; color: #1d9bf0; background: #1d9bf010; }
+  .pbadge.ig  { border-color: #e1306c44; color: #e1306c; background: #e1306c10; }
+  .pbadge.tt  { border-color: #69c9d044; color: #69c9d0; background: #69c9d010; }
+  .pbadge.fb  { border-color: #1877f244; color: #1877f2; background: #1877f210; }
+  .pbadge.active { border-width: 1.5px; transform: scale(1.05); opacity: 1; }
+  .pbadge:not(.active) { opacity: 0.45; }
+
+  /* ── Main card ── */
+  .card {
+    margin: 0.5rem 1rem 1rem;
+    background: #14141c; border: 0.5px solid #ffffff12;
+    border-radius: 20px; padding: 1.5rem;
+  }
+
+  .input-label { font-size: 11px; color: #6b7280; letter-spacing: 0.6px; text-transform: uppercase; font-weight: 500; margin-bottom: 10px; }
+
+  .input-row { display: flex; gap: 8px; }
+  .url-input {
+    flex: 1; background: #1e1e2e; border: 0.5px solid #ffffff18;
+    border-radius: 12px; padding: 14px 16px; font-size: 14px; color: #f0f0f0;
+    font-family: 'DM Sans', sans-serif; outline: none;
+    transition: border-color 0.2s; min-width: 0;
+  }
+  .url-input::placeholder { color: #4b5563; }
+  .url-input:focus { border-color: #a78bfa66; }
+
+  .paste-btn {
+    background: #1e1e2e; border: 0.5px solid #ffffff18; border-radius: 12px;
+    padding: 14px 14px; color: #a78bfa; font-size: 13px; font-weight: 500;
+    cursor: pointer; white-space: nowrap; font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  }
+  .paste-btn:active { transform: scale(0.96); }
+
+  .detect-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: #6b7280; min-height: 20px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #2d2d3a; flex-shrink: 0; transition: background 0.3s; }
+  .dot.on { background: #34d399; box-shadow: 0 0 6px #34d39966; }
+
+  /* ── Quality ── */
+  .section-label { font-size: 11px; color: #4b5563; letter-spacing: 0.7px; text-transform: uppercase; font-weight: 500; margin: 1.25rem 0 10px; }
+  .quality-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .qopt {
+    background: #1e1e2e; border: 0.5px solid #ffffff12; border-radius: 12px;
+    padding: 12px 14px; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .qopt:active { transform: scale(0.97); }
+  .qopt.sel { border-color: #a78bfa66; background: #1e1530; }
+  .qradio {
+    width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #374151;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .qopt.sel .qradio { border-color: #a78bfa; background: #a78bfa; }
+  .qopt.sel .qradio::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #fff; display: block; }
+  .qname { font-size: 13px; font-weight: 500; color: #d1d5db; }
+  .qsub  { font-size: 10px; color: #6b7280; }
+
+  /* ── Download button ── */
+  .dl-btn-main {
+    width: 100%; margin-top: 1.25rem;
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+    border: none; border-radius: 14px; padding: 16px;
+    color: #fff; font-size: 15px; font-weight: 600;
+    font-family: 'Syne', sans-serif; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s; letter-spacing: 0.2px;
+  }
+  .dl-btn-main:active  { transform: scale(0.98); }
+  .dl-btn-main:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── Loading bar ── */
+  .bar-wrap { height: 3px; background: #1e1e2e; border-radius: 99px; margin-top: 1rem; overflow: hidden; display: none; }
+  .bar-fill  { height: 100%; width: 0%; background: linear-gradient(90deg, #7c3aed, #38bdf8); border-radius: 99px; transition: width 0.4s ease; }
+
+  /* ── Messages ── */
+  .msg {
+    display: none; margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+    font-size: 12px;
+  }
+  .msg.err  { background: #1a0d0d; border: 0.5px solid #ef444430; color: #f87171; }
+  .msg.ok   { background: #0d1a14; border: 0.5px solid #34d39930; color: #34d399; }
+  .msg.show { display: block; }
+
+  /* ── Result card ── */
+  .result-card {
+    display: none; margin: 0 1rem 1rem;
+    background: #0d1117; border: 0.5px solid #ffffff10;
+    border-radius: 20px; padding: 1.25rem 1.5rem;
+  }
+  .result-card.show { display: block; }
+
+  .thumb {
+    width: 100%; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden;
+    background: #1e1e2e; margin-bottom: 12px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .thumb .play-icon {
+    position: absolute; width: 52px; height: 52px; border-radius: 50%;
+    background: #00000066; backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #fff;
+  }
+  .r-title { font-size: 14px; font-weight: 500; color: #f0f0f0; margin-bottom: 3px; line-height: 1.4; }
+  .r-meta  { font-size: 12px; color: #6b7280; margin-bottom: 14px; }
+
+  .dl-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dl-opt {
+    background: #14141c; border: 0.5px solid #ffffff15; border-radius: 10px;
+    padding: 11px 12px; color: #d1d5db; font-size: 12px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+    display: flex; align-items: center; gap: 7px; transition: all 0.2s;
+  }
+  .dl-opt:hover  { background: #1e1e2e; }
+  .dl-opt:active { transform: scale(0.96); }
+  .dl-opt i { font-size: 15px; color: #a78bfa; }
+  .dl-opt.loading { opacity: 0.5; pointer-events: none; }
+
+  .footer { text-align: center; padding: 1rem; font-size: 11px; color: #2d2d3a; }
+
+  /* ── Spinner animation ── */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { display: inline-block; animation: spin 0.8s linear infinite; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="logo">VidGrab</div>
+    <div class="tagline">Descarga videos en HD — rápido y gratis</div>
+  </div>
+
+  <div class="platforms">
+    <div class="pbadge tw" data-p="twitter"><i class="ti ti-brand-twitter"></i> Twitter</div>
+    <div class="pbadge ig" data-p="instagram"><i class="ti ti-brand-instagram"></i> Instagram</div>
+    <div class="pbadge tt active" data-p="tiktok"><i class="ti ti-brand-tiktok"></i> TikTok</div>
+    <div class="pbadge fb" data-p="facebook"><i class="ti ti-brand-facebook"></i> Facebook</div>
+  </div>
+
+  <div class="card">
+    <div class="input-label">Pega el link del video</div>
+    <div class="input-row">
+      <input id="urlInput" class="url-input" type="url"
+        placeholder="https://www.tiktok.com/@usuario/video/..."
+        oninput="detectPlatform(this.value)" />
+      <button class="paste-btn" onclick="pasteUrl()">
+        <i class="ti ti-clipboard"></i> Pegar
+      </button>
+    </div>
+
+    <div class="detect-row">
+      <div class="dot" id="dot"></div>
+      <span id="detectTxt">Esperando un link...</span>
+    </div>
+
+    <div class="section-label">Calidad de descarga</div>
+    <div class="quality-grid">
+      <div class="qopt sel" onclick="setQ(this,'1080p')">
+        <div class="qradio"></div><div><div class="qname">Full HD</div><div class="qsub">1080p · MP4</div></div>
+      </div>
+      <div class="qopt" onclick="setQ(this,'720p')">
+        <div class="qradio"></div><div><div class="qname">HD</div><div class="qsub">720p · MP4</div></div>
+      </div>
+      <div class="qopt" onclick="setQ(this,'480p')">
+        <div class="qradio"></div><div><div class="qname">Normal</div><div class="qsub">480p · MP4</div></div>
+      </div>
+      <div class="qopt" onclick="setQ(this,'audio')">
+        <div class="qradio"></div><div><div class="qname">Solo audio</div><div class="qsub">MP3 · 192kbps</div></div>
+      </div>
+    </div>
+
+    <button class="dl-btn-main" id="mainBtn" onclick="fetchInfo()">
+      <i class="ti ti-search"></i> Analizar video
+    </button>
+
+    <div class="bar-wrap" id="barWrap"><div class="bar-fill" id="barFill"></div></div>
+    <div class="msg err" id="errMsg"></div>
+    <div class="msg ok"  id="okMsg"></div>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="thumb" id="thumbDiv">
+      <img id="thumbImg" alt="Miniatura del video">
+      <div class="play-icon"><i class="ti ti-player-play"></i></div>
+    </div>
+    <div class="r-title" id="rTitle">—</div>
+    <div class="r-meta"  id="rMeta">—</div>
+    <div class="dl-options" id="dlOptions"></div>
+  </div>
+
+  <div class="footer">VidGrab · Powered by yt-dlp</div>
+</div>
+
+<script>
+  // ── Configuración ──────────────────────────────────────
+  // En producción cambia esto por la URL de tu servidor:
+  // const API = 'https://tu-app.render.com';
+  const API = '';  // string vacío = mismo servidor (perfecto para Render/Railway)
+
+  // ──────────────────────────────────────────────────────
+  let quality = '1080p';
+  let videoInfo = null;
+
+  const patterns = {
+    twitter:   /twitter\.com|x\.com/i,
+    instagram: /instagram\.com/i,
+    tiktok:    /tiktok\.com/i,
+    facebook:  /facebook\.com|fb\.watch/i,
+  };
+
+  function detectPlatform(url) {
+    const dot = document.getElementById('dot');
+    const txt = document.getElementById('detectTxt');
+    hideMessages();
+    document.getElementById('resultCard').classList.remove('show');
+
+    if (!url) { dot.classList.remove('on'); txt.textContent = 'Esperando un link...'; return; }
+
+    let found = null;
+    for (const [p, re] of Object.entries(patterns)) { if (re.test(url)) { found = p; break; } }
+
+    if (found) {
+      dot.classList.add('on');
+      const labels = { twitter:'Twitter / X', instagram:'Instagram', tiktok:'TikTok', facebook:'Facebook' };
+      txt.textContent = `Plataforma detectada: ${labels[found]}`;
+      document.querySelectorAll('.pbadge').forEach(b => b.classList.toggle('active', b.dataset.p === found));
+    } else {
+      dot.classList.remove('on');
+      txt.textContent = 'Pega un link válido de video';
+    }
+  }
+
+  function setQ(el, q) {
+    document.querySelectorAll('.qopt').forEach(o => o.classList.remove('sel'));
+    el.classList.add('sel');
+    quality = q;
+  }
+
+  async function pasteUrl() {
+    try {
+      const text = await navigator.clipboard.readText();
+      document.getElementById('urlInput').value = text;
+      detectPlatform(text);
+    } catch { document.getElementById('urlInput').focus(); }
+  }
+
+  function hideMessages() {
+    document.getElementById('errMsg').classList.remove('show');
+    document.getElementById('okMsg').classList.remove('show');
+  }
+
+  function showError(msg) {
+    hideMessages();
+    const el = document.getElementById('errMsg');
+    el.innerHTML = `<i class="ti ti-alert-circle"></i> ${msg}`;
+    el.classList.add('show');
+  }
+
+  function setLoading(on, label = '') {
+    const btn = document.getElementById('mainBtn');
+    const bar = document.getElementById('barWrap');
+    btn.disabled = on;
+    if (on) {
+      btn.innerHTML = `<span class="spin"><i class="ti ti-loader"></i></span> ${label}`;
+      bar.style.display = 'block';
+      animateBar();
+    } else {
+      bar.style.display = 'none';
+      document.getElementById('barFill').style.width = '0%';
+    }
+  }
+
+  let barInterval;
+  function animateBar() {
+    let pct = 0;
+    clearInterval(barInterval);
+    barInterval = setInterval(() => {
+      pct = Math.min(pct + Math.random() * 12, 88);
+      document.getElementById('barFill').style.width = pct + '%';
+    }, 300);
+  }
+
+  function finishBar() {
+    clearInterval(barInterval);
+    document.getElementById('barFill').style.width = '100%';
+  }
+
+  // ── PASO 1: Obtener info del video ────────────────────
+  async function fetchInfo() {
+    const url = document.getElementById('urlInput').value.trim();
+    if (!url) { showError('Por favor pega un link de video.'); return; }
+
+    let valid = Object.values(patterns).some(re => re.test(url));
+    if (!valid) { showError('URL no válida. Asegúrate de que sea de Twitter, Instagram, TikTok o Facebook.'); return; }
+
+    hideMessages();
+    document.getElementById('resultCard').classList.remove('show');
+    setLoading(true, 'Analizando video...');
+
+    try {
+      const res  = await fetch(`${API}/api/info`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ url }),
+      });
+      const data = await res.json();
+      finishBar();
+
+      if (!res.ok) { showError(data.error || 'Error al obtener el video.'); setLoading(false); return; }
+
+      videoInfo = { ...data, url };
+      renderResult(data, url);
+      setLoading(false);
+      document.getElementById('mainBtn').innerHTML = '<i class="ti ti-refresh"></i> Analizar otro video';
+
+    } catch (e) {
+      finishBar();
+      showError('No se pudo conectar con el servidor. Verifica que el backend esté activo.');
+      setLoading(false);
+    }
+  }
+
+  // ── Renderizar tarjeta de resultado ─────────────────
+  function renderResult(info, url) {
+    document.getElementById('rTitle').textContent = info.title || 'Video sin título';
+
+    const dur = info.duration ? `${Math.floor(info.duration/60)}:${String(info.duration%60).padStart(2,'0')}` : '';
+    const views = info.view_count ? `· ${info.view_count.toLocaleString()} vistas` : '';
+    document.getElementById('rMeta').textContent =
+      [info.uploader, dur, views].filter(Boolean).join(' ');
+
+    if (info.thumbnail) {
+      const img = document.getElementById('thumbImg');
+      img.src = info.thumbnail;
+      img.style.display = 'block';
+    }
+
+    const opts = [
+      { q: '1080p', label: 'Full HD 1080p', icon: 'ti-file-download' },
+      { q: '720p',  label: 'HD 720p',       icon: 'ti-file-download' },
+      { q: '480p',  label: 'Normal 480p',   icon: 'ti-file-download' },
+      { q: 'audio', label: 'Solo audio MP3', icon: 'ti-music' },
+    ];
+
+    document.getElementById('dlOptions').innerHTML = opts.map(o => `
+      <button class="dl-opt" id="btn-${o.q}" onclick="startDownload('${url}','${o.q}')">
+        <i class="ti ${o.icon}"></i> ${o.label}
+      </button>`).join('');
+
+    document.getElementById('resultCard').classList.add('show');
+  }
+
+  // ── PASO 2: Descargar ────────────────────────────────
+  async function startDownload(url, q) {
+    const btnEl = document.getElementById(`btn-${q}`);
+    if (!btnEl) return;
+
+    const origHTML = btnEl.innerHTML;
+    btnEl.classList.add('loading');
+    btnEl.innerHTML = `<span class="spin"><i class="ti ti-loader"></i></span> Descargando...`;
+
+    try {
+      const res = await fetch(`${API}/api/download`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ url, quality: q }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        showError(err.error || 'Error en la descarga.');
+        btnEl.classList.remove('loading');
+        btnEl.innerHTML = origHTML;
+        return;
+      }
+
+      // Descarga el blob y crea un link temporal
+      const blob        = await res.blob();
+      const disposition = res.headers.get('Content-Disposition') || '';
+      const match       = disposition.match(/filename="(.+?)"/);
+      const filename    = match ? match[1] : `video.${q === 'audio' ? 'mp3' : 'mp4'}`;
+
+      const a  = document.createElement('a');
+      a.href   = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+
+      btnEl.classList.remove('loading');
+      btnEl.innerHTML = `<i class="ti ti-check"></i> ¡Descargado!`;
+      setTimeout(() => { btnEl.innerHTML = origHTML; }, 3000);
+
+    } catch (e) {
+      showError('Error de conexión durante la descarga.');
+      btnEl.classList.remove('loading');
+      btnEl.innerHTML = origHTML;
+    }
+  }
+</script>
+</body>
+</html>
